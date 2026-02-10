@@ -2,18 +2,19 @@
 
 import { useState } from "react";
 import { convertWordToValue, getWordValueList } from "./ConversionLogic";
+import { recordSearch } from "~/server/actions/Gematria";
+import Leaderboard from "./Leaderboard";
 
 export default function Converter() {
   const [userInput, setUserInput] = useState("");
 
-  // Store all results in one object
   const [results, setResults] = useState({
     simple: 0,
     english: 0,
     hebrew: 0,
   });
 
-  const handleUpdate = (val: string) => {
+  const handleUpdate = async (val: string) => {
     setUserInput(val);
 
     // Update all three values at once
@@ -22,6 +23,8 @@ export default function Converter() {
       english: convertWordToValue(val, "English"),
       hebrew: convertWordToValue(val, "Hebrew"),
     });
+
+    await recordSearch(val);
   };
 
   return (
@@ -46,6 +49,10 @@ export default function Converter() {
         />
         <ResultCard label="Hebrew" value={results.hebrew} string={userInput} />
       </div>
+
+      <Leaderboard label="Simple" value={results.simple} string={userInput} />
+      <Leaderboard label="English" value={results.english} string={userInput} />
+      <Leaderboard label="Hebrew" value={results.hebrew} string={userInput} />
     </div>
   );
 }

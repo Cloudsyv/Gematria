@@ -6,6 +6,9 @@ import {
   pgTableCreator,
   text,
   timestamp,
+  serial,
+  uniqueIndex,
+  integer,
 } from "drizzle-orm/pg-core";
 
 export const createTable = pgTableCreator((name) => `pg-drizzle_${name}`);
@@ -28,7 +31,7 @@ export const posts = createTable(
   (t) => [
     index("created_by_idx").on(t.createdById),
     index("name_idx").on(t.name),
-  ]
+  ],
 );
 
 export const user = pgTable("user", {
@@ -84,10 +87,10 @@ export const verification = pgTable("verification", {
   value: text("value").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").$defaultFn(
-    () => /* @__PURE__ */ new Date()
+    () => /* @__PURE__ */ new Date(),
   ),
   updatedAt: timestamp("updated_at").$defaultFn(
-    () => /* @__PURE__ */ new Date()
+    () => /* @__PURE__ */ new Date(),
   ),
 });
 
@@ -103,3 +106,24 @@ export const accountRelations = relations(account, ({ one }) => ({
 export const sessionRelations = relations(session, ({ one }) => ({
   user: one(user, { fields: [session.userId], references: [user.id] }),
 }));
+
+//
+export const gematriaTerms = pgTable(
+  "gematria_terms",
+  {
+    id: serial("id").primaryKey(),
+    word: text("word").notNull(),
+    simpleValue: integer("simple_value").notNull(),
+    englishValue: integer("english_value").notNull(),
+    hebrewValue: integer("hebrew_value").notNull(),
+    searchCount: integer("search_count").default(1),
+    favoriteCount: integer("favorite_count").default(0),
+  },
+  (table) => [
+    uniqueIndex("word_idx").on(table.word),
+
+    index("simple_val_idx").on(table.simpleValue),
+    index("english_val_idx").on(table.englishValue),
+    index("hebrew_val_idx").on(table.hebrewValue),
+  ],
+);
